@@ -3,7 +3,7 @@ import random
 import arcade
 
 from falling_star import FallingStar, create_star_wave
-from game_logic import GamePhase, GameSession
+from game_logic import Difficulty, GamePhase, GameSession
 from player import Player
 
 
@@ -40,8 +40,8 @@ class StarCatcherGame(arcade.Window):
             for _ in range(55)
         ]
 
-    def _start_game(self) -> None:
-        self.session.start()
+    def _start_game(self, difficulty: Difficulty | None = None) -> None:
+        self.session.start(difficulty)
         self.player = Player(WINDOW_WIDTH, WINDOW_HEIGHT)
         self.stars.clear()
         self.spawn_timer = 0.0
@@ -84,7 +84,9 @@ class StarCatcherGame(arcade.Window):
         self._draw_centered_text("STAR CATCHER", 370, 52, TITLE_COLOR, bold=True)
         self._draw_centered_text("Catch the falling stars and protect your lives.", 300, 22, TEXT_COLOR)
         self._draw_centered_text("Move with the arrow keys or A and D.", 250, 18, TEXT_COLOR)
-        self._draw_centered_text("Press ENTER or SPACE to start", 175, 20, TITLE_COLOR)
+        self._draw_centered_text("Choose difficulty:", 205, 20, TEXT_COLOR)
+        self._draw_centered_text("1 - Easy  |  2 - Normal  |  3 - Hard", 175, 20, TITLE_COLOR)
+        self._draw_centered_text("Or press ENTER or SPACE for Normal", 145, 16, TEXT_COLOR)
 
     def _draw_game(self) -> None:
         self.player.draw()
@@ -117,6 +119,14 @@ class StarCatcherGame(arcade.Window):
             anchor_x="right",
             anchor_y="center",
         )
+        arcade.draw_text(
+            f"Difficulty: {self.session.difficulty.value.title()}",
+            22,
+            WINDOW_HEIGHT - 62,
+            TEXT_COLOR,
+            font_size=14,
+            anchor_y="center",
+        )
 
     def _draw_game_over_screen(self) -> None:
         self._draw_centered_text("GAME OVER", 365, 48, TITLE_COLOR, bold=True)
@@ -131,7 +141,13 @@ class StarCatcherGame(arcade.Window):
     def on_key_press(self, symbol: int, modifiers: int) -> None:
         del modifiers
         if self.session.phase is not GamePhase.PLAYING:
-            if symbol in (arcade.key.ENTER, arcade.key.SPACE):
+            if symbol == arcade.key.KEY_1:
+                self._start_game(Difficulty.EASY)
+            elif symbol == arcade.key.KEY_2:
+                self._start_game(Difficulty.NORMAL)
+            elif symbol == arcade.key.KEY_3:
+                self._start_game(Difficulty.HARD)
+            elif symbol in (arcade.key.ENTER, arcade.key.SPACE):
                 self._start_game()
             return
 

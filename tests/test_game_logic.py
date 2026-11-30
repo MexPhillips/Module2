@@ -4,6 +4,7 @@ import unittest
 from falling_star import FallingStar, create_star_wave
 from game_logic import (
     BASE_FALLING_SPEED,
+    Difficulty,
     GamePhase,
     GameSession,
     STARTING_LIVES,
@@ -129,6 +130,22 @@ class GameSessionTests(unittest.TestCase):
         session = GameSession()
         session.register_catch()
         self.assertEqual(session.score, 0)
+
+    def test_difficulty_selection_changes_lives_and_difficulty(self) -> None:
+        easy = GameSession(Difficulty.EASY)
+        easy.start()
+        self.assertEqual(easy.lives, 5)
+
+        hard = GameSession(Difficulty.HARD)
+        hard.start()
+        self.assertEqual(hard.lives, 2)
+        self.assertGreater(hard.falling_speed, easy.falling_speed)
+
+    def test_start_can_change_difficulty(self) -> None:
+        session = GameSession(Difficulty.NORMAL)
+        session.start(Difficulty.HARD)
+        self.assertIs(session.difficulty, Difficulty.HARD)
+        self.assertEqual(session.lives, 2)
 
 
 if __name__ == "__main__":

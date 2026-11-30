@@ -48,6 +48,9 @@ Or, without activating the virtual environment:
 - **Left arrow / A:** Move left
 - **Right arrow / D:** Move right
 - **Enter / Space:** Start or restart
+- **1:** Start on Easy difficulty
+- **2:** Start on Normal difficulty
+- **3:** Start on Hard difficulty
 
 ## Features
 

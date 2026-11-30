@@ -17,12 +17,37 @@ class GamePhase(Enum):
     GAME_OVER = auto()
 
 
-class GameSession:
-    """Track score, lives, game phase, and score-based difficulty."""
+class Difficulty(Enum):
+    EASY = "easy"
+    NORMAL = "normal"
+    HARD = "hard"
 
-    def __init__(self) -> None:
+
+class GameSession:
+    """Track score, lives, game phase, and selected difficulty."""
+
+    DIFFICULTY_SETTINGS = {
+        Difficulty.EASY: {
+            "lives": 5,
+            "speed_multiplier": 0.85,
+            "spawn_multiplier": 1.15,
+        },
+        Difficulty.NORMAL: {
+            "lives": 3,
+            "speed_multiplier": 1.0,
+            "spawn_multiplier": 1.0,
+        },
+        Difficulty.HARD: {
+            "lives": 2,
+            "speed_multiplier": 1.25,
+            "spawn_multiplier": 0.85,
+        },
+    }
+
+    def __init__(self, difficulty: Difficulty = Difficulty.NORMAL) -> None:
         self.score = 0
-        self.lives = STARTING_LIVES
+        self.difficulty = difficulty
+        self.lives = self.DIFFICULTY_SETTINGS[difficulty]["lives"]
         self.phase = GamePhase.START
 
     @property
@@ -31,11 +56,13 @@ class GameSession:
 
     @property
     def falling_speed(self) -> float:
-        return BASE_FALLING_SPEED + (self.level - 1) * FALLING_SPEED_PER_LEVEL
+        base_speed = BASE_FALLING_SPEED + (self.level - 1) * FALLING_SPEED_PER_LEVEL
+        return base_speed * self.DIFFICULTY_SETTINGS[self.difficulty]["speed_multiplier"]
 
     @property
     def spawn_interval(self) -> float:
         interval = BASE_SPAWN_INTERVAL - (self.level - 1) * SPAWN_INTERVAL_REDUCTION_PER_LEVEL
+        interval *= self.DIFFICULTY_SETTINGS[self.difficulty]["spawn_multiplier"]
         return max(MIN_SPAWN_INTERVAL, interval)
 
     @property
@@ -43,9 +70,11 @@ class GameSession:
         additional_stars = (self.level - 1) // 3
         return min(1 + additional_stars, MAX_STARS_PER_WAVE)
 
-    def start(self) -> None:
+    def start(self, difficulty: Difficulty | None = None) -> None:
+        if difficulty is not None:
+            self.difficulty = difficulty
         self.score = 0
-        self.lives = STARTING_LIVES
+        self.lives = self.DIFFICULTY_SETTINGS[self.difficulty]["lives"]
         self.phase = GamePhase.PLAYING
 
     def register_catch(self) -> None:
